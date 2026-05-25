@@ -1,0 +1,72 @@
+<div class="min-h-[70vh] flex items-center justify-center px-4 py-12">
+  <mat-card class="w-full max-w-lg p-6 md:p-8 shadow-lg">
+    <h1 class="text-2xl font-bold text-slate-800 mb-2">
+      {{ isVendorApplication() ? 'Apply to become a vendor' : 'Create account' }}
+    </h1>
+    @if (isVendorApplication()) {
+      <p class="text-sm text-slate-600 mb-6">
+        Fill in your store details, then an admin will review and approve your vendor request.
+      </p>
+    } @else {
+      <p class="text-sm text-slate-600 mb-6">Create a customer account to start shopping.</p>
+    }
+
+    @if (confirmationSent()) {
+      <div class="bg-blue-50 text-blue-900 p-4 rounded-lg text-sm">
+        <p class="font-medium">Check your email</p>
+        <p class="mt-2">
+          We sent a confirmation link. Please verify your email before signing in.
+          @if (isVendorApplication()) {
+            <span class="block mt-2">Your vendor request will wait for admin approval after email confirmation.</span>
+          }
+        </p>
+        <a routerLink="/auth/login" mat-stroked-button class="mt-4">Go to login</a>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>First name</mat-label>
+          <input matInput formControlName="firstName" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Last name</mat-label>
+          <input matInput formControlName="lastName" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full md:col-span-2">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="email" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full md:col-span-2">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" autocomplete="new-password" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Role</mat-label>
+          <mat-select formControlName="role">
+            @for (role of roles; track role) {
+              <mat-option [value]="role">{{ role }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (isSeller()) {
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Store name</mat-label>
+            <input matInput formControlName="storeName" />
+          </mat-form-field>
+        }
+        <button mat-flat-button color="primary" class="w-full md:col-span-2 !py-6" [disabled]="loading() || form.invalid">
+          @if (loading()) {
+            <mat-spinner diameter="24"></mat-spinner>
+          } @else {
+            {{ isVendorApplication() ? 'Submit vendor request' : 'Register' }}
+          }
+        </button>
+      </form>
+    }
+
+    <p class="text-center text-sm text-slate-600 mt-6">
+      Already have an account?
+      <a routerLink="/auth/login" class="text-brand-600 font-medium hover:underline">Login</a>
+    </p>
+  </mat-card>
+</div>

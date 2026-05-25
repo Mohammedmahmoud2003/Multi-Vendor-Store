@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep .vendor-nav .vendor-nav-item {
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+:host ::ng-deep .vendor-nav .vendor-nav-item .mdc-list-item__primary-text,
+:host ::ng-deep .vendor-nav .vendor-nav-item .mat-mdc-list-item-title,
+:host ::ng-deep .vendor-nav .vendor-nav-item .mdc-list-item__content,
+:host ::ng-deep .vendor-nav .vendor-nav-item .mat-mdc-list-item-unscoped-content,
+:host ::ng-deep .vendor-nav .vendor-nav-item mat-icon {
+  color: inherit;
+}
+
+:host ::ng-deep .vendor-nav .vendor-nav-item mat-icon {
+  color: #94a3b8;
+}
+
+:host ::ng-deep .vendor-nav .vendor-nav-item:hover {
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+:host ::ng-deep .vendor-nav .vendor-nav-active {
+  background: rgba(15, 23, 42, 0.96);
+  color: #ffffff;
+  border-color: rgba(34, 197, 94, 0.28);
+}
+
+:host ::ng-deep .vendor-nav .vendor-nav-active mat-icon {
+  color: #34d399;
+}
+
+:host ::ng-deep .vendor-nav .vendor-nav-active .mdc-list-item__primary-text,
+:host ::ng-deep .vendor-nav .vendor-nav-active .mat-mdc-list-item-title {
+  color: #ffffff;
+  font-weight: 700;
+}

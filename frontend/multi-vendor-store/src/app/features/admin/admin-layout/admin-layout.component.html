@@ -1,0 +1,49 @@
+<mat-sidenav-container class="admin-shell h-full min-h-[calc(100vh-64px)]">
+  <mat-sidenav
+    [opened]="drawerOpened()"
+    [mode]="drawerMode()"
+    class="!w-64 !max-w-[85vw] !bg-slate-900 !border-r !border-slate-800"
+  >
+    <div class="p-4 border-b border-slate-800">
+      <a routerLink="/admin/dashboard" class="flex items-center gap-2 text-white font-bold">
+        <mat-icon class="text-indigo-400">admin_panel_settings</mat-icon>
+        <span>Admin Panel</span>
+      </a>
+    </div>
+    <mat-nav-list class="!p-2 flex-1">
+      @for (item of navItems; track item.path) {
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive="!bg-slate-800 !text-white"
+          class="!text-slate-300 !rounded-lg mb-0.5"
+          (click)="closeSidenav()"
+        >
+          <mat-icon matListItemIcon class="!text-slate-400">{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+    <div class="p-4 border-t border-slate-800 mt-auto">
+      <a mat-stroked-button routerLink="/" class="!w-full !text-slate-300 !border-slate-600">
+        <mat-icon>storefront</mat-icon> Back to store
+      </a>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="!bg-slate-100">
+    <mat-toolbar class="!bg-white !border-b !border-slate-200 !text-slate-800">
+      <button mat-icon-button type="button" (click)="toggleSidenav()" aria-label="Toggle menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="flex-1"></span>
+      <span class="hidden sm:inline text-sm text-slate-500 mr-4">{{ auth.currentUser()?.email }}</span>
+      <button mat-icon-button routerLink="/" aria-label="Storefront">
+        <mat-icon>home</mat-icon>
+      </button>
+    </mat-toolbar>
+    <main class="p-4 md:p-6 lg:p-8">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

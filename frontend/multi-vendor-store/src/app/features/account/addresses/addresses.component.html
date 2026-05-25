@@ -1,0 +1,55 @@
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+  <h2 class="text-xl font-semibold text-slate-900">Saved addresses</h2>
+  <button mat-flat-button color="primary" (click)="openForm()">
+    <mat-icon>add</mat-icon>
+    Add address
+  </button>
+</div>
+
+@if (loading()) {
+  <app-loading-spinner />
+} @else if (addresses().length === 0) {
+  <mat-card class="!rounded-xl border border-slate-200">
+    <app-empty-state
+      icon="location_off"
+      title="No addresses yet"
+      message="Add a shipping or billing address for faster checkout."
+    >
+      <button mat-flat-button color="primary" (click)="openForm()">Add address</button>
+    </app-empty-state>
+  </mat-card>
+} @else {
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    @for (addr of addresses(); track addr.id) {
+      <mat-card class="!rounded-xl border border-slate-200">
+        <mat-card-content class="!p-5">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <span class="font-semibold text-slate-900">{{ addr.label }}</span>
+              @if (addr.isDefault) {
+                <mat-chip class="!ml-2 !h-6 !text-xs" color="primary">Default</mat-chip>
+              }
+            </div>
+            <span class="text-xs text-slate-500 uppercase">{{ addr.addressType }}</span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            {{ addr.street }}<br />
+            @if (addr.street2) { {{ addr.street2 }}<br /> }
+            {{ addr.city }}, {{ addr.state }} {{ addr.postalCode }}<br />
+            {{ addr.country }}
+          </p>
+          @if (addr.phoneNumber) {
+            <p class="text-sm text-slate-500 mt-2">{{ addr.phoneNumber }}</p>
+          }
+        </mat-card-content>
+        <mat-card-actions class="!px-4 !pb-4 flex flex-wrap gap-2">
+          @if (!addr.isDefault) {
+            <button mat-button (click)="setDefault(addr.id)">Set default</button>
+          }
+          <button mat-button (click)="openForm(addr)">Edit</button>
+          <button mat-button color="warn" (click)="delete(addr.id)">Delete</button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  </div>
+}

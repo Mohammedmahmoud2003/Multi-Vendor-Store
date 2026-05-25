@@ -1,0 +1,118 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-900">User management</h1>
+  <p class="text-slate-600 mt-1">Search, restrict, and soft-delete users</p>
+</div>
+
+<mat-card class="!rounded-xl border border-slate-200 mb-4">
+  <mat-card-content class="!p-4">
+    <form [formGroup]="filterForm" class="flex flex-wrap gap-4 items-end">
+      <mat-form-field appearance="outline" class="min-w-[200px] flex-1">
+        <mat-label>Search</mat-label>
+        <input matInput formControlName="searchTerm" placeholder="Email or name" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-36">
+        <mat-label>Role</mat-label>
+        <mat-select formControlName="role">
+          <mat-option value="">All</mat-option>
+          <mat-option value="Admin">Admin</mat-option>
+          <mat-option value="Seller">Seller</mat-option>
+          <mat-option value="Customer">Customer</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-40">
+        <mat-label>Deleted</mat-label>
+        <mat-select formControlName="includeDeleted">
+          <mat-option [value]="false">Hide deleted</mat-option>
+          <mat-option [value]="true">Include deleted</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button mat-flat-button color="primary" type="button" (click)="pageIndex.set(0); load()">Search</button>
+    </form>
+  </mat-card-content>
+</mat-card>
+
+@if (loading()) {
+  <app-loading-spinner />
+} @else {
+  <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <table mat-table [dataSource]="users()" class="w-full">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let u">{{ u.firstName }} {{ u.lastName }}</td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+      </ng-container>
+      <ng-container matColumnDef="roles">
+        <th mat-header-cell *matHeaderCellDef>Roles</th>
+        <td mat-cell *matCellDef="let u">
+          <mat-chip-set>
+            @for (r of u.roles; track r) {
+              <mat-chip>{{ r }}</mat-chip>
+            }
+          </mat-chip-set>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="seller">
+        <th mat-header-cell *matHeaderCellDef>Seller</th>
+        <td mat-cell *matCellDef="let u">
+          @if (isSeller(u)) {
+            <div class="flex flex-col gap-1">
+              <span class="text-sm font-medium text-slate-800">
+                {{ u.sellerStoreName || 'Store not set' }}
+              </span>
+              <span class="text-xs px-2 py-1 rounded-full font-medium w-fit" [class]="sellerStatusClass(u)">
+                {{ sellerStatusLabel(u) }}
+              </span>
+            </div>
+          } @else {
+            <span class="text-sm text-slate-400">-</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="text-xs px-2 py-1 rounded-full font-medium" [class]="statusClass(u)">
+            {{ statusLabel(u) }}
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="created">
+        <th mat-header-cell *matHeaderCellDef>Joined</th>
+        <td mat-cell *matCellDef="let u">{{ u.createdAt | date: 'shortDate' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let u">
+          @if (u.isDeleted) {
+            <button mat-button type="button" (click)="restore(u)">Restore</button>
+          } @else {
+            @if (u.sellerStatus === 'Pending') {
+              <button mat-flat-button color="primary" type="button" (click)="approveSeller(u)">Approve seller</button>
+              <button mat-button color="warn" type="button" (click)="rejectSeller(u)">Reject seller</button>
+            } @else if (u.sellerStatus === 'Rejected') {
+              <button mat-flat-button color="primary" type="button" (click)="approveSeller(u)">Approve seller</button>
+            }
+            @if (u.isLockedOut || !u.isActive) {
+              <button mat-button type="button" (click)="unrestrict(u)">Unrestrict</button>
+            } @else {
+              <button mat-button type="button" (click)="restrict(u)">Restrict</button>
+            }
+            <button mat-button color="warn" type="button" (click)="softDelete(u)">Delete</button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+    <mat-paginator
+      [length]="totalCount()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 15, 25, 50]"
+      (page)="onPage($event)"
+    />
+  </div>
+}

@@ -1,0 +1,18 @@
+<div class="min-h-[70vh] flex items-center justify-center px-4 py-12">
+  <mat-card class="w-full max-w-md p-8 text-center shadow-lg">
+    @if (loading()) {
+      <mat-spinner diameter="48" class="mx-auto"></mat-spinner>
+      <p class="mt-4 text-slate-600">Confirming your email...</p>
+    } @else if (success()) {
+      <mat-icon class="!text-6xl text-green-600 mb-4">check_circle</mat-icon>
+      <h1 class="text-xl font-bold text-slate-800">Email confirmed</h1>
+      <p class="text-slate-600 mt-2">{{ message() }}</p>
+      <a mat-flat-button color="primary" routerLink="/auth/login" class="mt-6">Sign in</a>
+    } @else {
+      <mat-icon class="!text-6xl text-red-500 mb-4">error</mat-icon>
+      <h1 class="text-xl font-bold text-slate-800">Confirmation failed</h1>
+      <p class="text-slate-600 mt-2">{{ message() }}</p>
+      <a mat-stroked-button routerLink="/auth/login" class="mt-6">Back to login</a>
+    }
+  </mat-card>
+</div>

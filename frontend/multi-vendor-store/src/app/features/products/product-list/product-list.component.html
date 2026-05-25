@@ -1,0 +1,43 @@
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold text-slate-800 mb-6">Products</h1>
+
+  <div class="flex flex-col lg:flex-row gap-6">
+    <div class="lg:w-72 shrink-0">
+      <app-product-filters
+        [categories]="categories()"
+        [filter]="filter"
+        (filterChange)="onFilterChange($event)"
+        (apply)="applyFilters()"
+        (reset)="resetFilters()"
+      />
+    </div>
+
+    <div class="flex-1 min-w-0">
+      @if (loading()) {
+        <app-loading-spinner />
+      } @else if (products().length === 0) {
+        <p class="text-center text-slate-500 py-16 bg-white rounded-xl border border-slate-200">
+          No products match your filters.
+        </p>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+          @for (product of products(); track product.id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+
+        @if (pagination(); as page) {
+          <mat-paginator
+            class="mt-6 bg-white rounded-xl border border-slate-200"
+            [length]="page.totalCount"
+            [pageIndex]="page.pageNumber - 1"
+            [pageSize]="page.pageSize"
+            [pageSizeOptions]="[12, 24, 48]"
+            (page)="onPage($event)"
+            aria-label="Product pages"
+          />
+        }
+      }
+    </div>
+  </div>
+</div>

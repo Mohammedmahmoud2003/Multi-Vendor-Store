@@ -1,0 +1,84 @@
+@if (currentBanner(); as banner) {
+  <section
+    class="relative text-white bg-cover bg-center min-h-[320px] md:min-h-[400px] flex items-center"
+    [style.background-image]="'linear-gradient(to right, rgba(15,23,42,0.85), rgba(15,23,42,0.4)), url(' + bannerImageUrl(banner.imageUrl) + ')'"
+  >
+    <div class="max-w-7xl mx-auto px-4 py-16 w-full">
+      <h1 class="text-3xl md:text-5xl font-bold max-w-2xl">{{ banner.title }}</h1>
+      @if (banner.subtitle) {
+        <p class="mt-4 text-lg text-slate-200 max-w-xl">{{ banner.subtitle }}</p>
+      }
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          mat-flat-button
+          class="!bg-white !text-brand-700"
+          [routerLink]="banner.linkUrl || '/products'"
+        >
+          {{ banner.buttonText || 'Shop now' }}
+        </a>
+        <a mat-stroked-button class="!border-white !text-white" routerLink="/products">Browse all</a>
+      </div>
+      @if (banners().length > 1) {
+        <button
+          type="button"
+          class="mt-6 text-sm underline text-slate-300 hover:text-white"
+          (click)="nextBanner()"
+        >
+          Next slide
+        </button>
+      }
+    </div>
+  </section>
+} @else {
+  <section class="bg-gradient-to-br from-brand-700 to-brand-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <h1 class="text-4xl md:text-5xl font-bold leading-tight">
+          Shop from trusted vendors in one marketplace
+        </h1>
+        <p class="mt-4 text-brand-100 text-lg">
+          Discover products, manage your store, and grow your business on a modern multi-vendor platform.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a mat-flat-button class="!bg-white !text-brand-700" routerLink="/products">Browse Products</a>
+          @if (auth.isAuthenticated()) {
+            <a mat-stroked-button class="!border-white !text-white" routerLink="/account/profile">
+              Become a Vendor
+            </a>
+          } @else {
+            <a
+              mat-stroked-button
+              class="!border-white !text-white"
+              routerLink="/auth/register"
+              [queryParams]="{ role: 'Seller' }"
+            >
+              Become a Vendor
+            </a>
+          }
+        </div>
+      </div>
+      <div class="hidden md:flex justify-center">
+        <mat-icon class="!w-40 !h-40 !text-9xl opacity-30">shopping_bag</mat-icon>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold text-slate-800">Featured Products</h2>
+    <a routerLink="/products" class="text-brand-600 font-medium hover:underline">View all</a>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else if (featuredProducts().length === 0) {
+    <p class="text-slate-500 text-center py-8">No products available yet. Vendors can add products after registration.</p>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      @for (product of featuredProducts(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  }
+</section>

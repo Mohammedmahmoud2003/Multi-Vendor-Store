@@ -1,0 +1,101 @@
+<div class="mb-6">
+  <h1 class="text-2xl md:text-3xl font-bold text-slate-900">Dashboard</h1>
+  <p class="text-slate-600 mt-1">Overview of store performance (last 30 days)</p>
+</div>
+
+@if (loading()) {
+  <app-loading-spinner />
+} @else if (data()) {
+  @let d = data()!;
+  <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+    <div class="stat-card">
+      <p class="stat-label">Revenue</p>
+      <p class="stat-value text-indigo-600">{{ d.totalRevenue | currency }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Orders</p>
+      <p class="stat-value">{{ d.totalOrders | number }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Customers</p>
+      <p class="stat-value">{{ d.totalCustomers | number }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Products</p>
+      <p class="stat-value">{{ d.totalProducts | number }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Sellers</p>
+      <p class="stat-value">{{ d.totalSellers | number }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Avg order</p>
+      <p class="stat-value">{{ d.averageOrderValue | currency }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+    <div class="panel xl:col-span-2">
+      <h2 class="panel-title">Revenue</h2>
+      <app-chart-canvas [config]="revenueChartConfig()" [height]="300" />
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">Orders by status</h2>
+      <p class="text-sm text-amber-600 mb-2">{{ d.pendingOrders }} pending</p>
+      <app-chart-canvas [config]="ordersChartConfig()" [height]="300" />
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="panel">
+      <h2 class="panel-title">Top products</h2>
+      <div class="overflow-x-auto">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of d.topProducts; track p.productId) {
+              <tr>
+                <td>{{ p.productName }}</td>
+                <td>{{ p.quantitySold }}</td>
+                <td>{{ p.revenue | currency }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="text-slate-400 py-4">No sales data yet</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">Top sellers</h2>
+      <div class="overflow-x-auto">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Store</th>
+              <th>Orders</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of d.topSellers; track s.sellerId) {
+              <tr>
+                <td>{{ s.storeName }}</td>
+                <td>{{ s.orderCount }}</td>
+                <td>{{ s.revenue | currency }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="text-slate-400 py-4">No seller data yet</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

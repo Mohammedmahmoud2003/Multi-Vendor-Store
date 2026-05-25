@@ -1,0 +1,93 @@
+<div class="page-shell">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Earnings dashboard</p>
+      <h1 class="title">Seller earnings</h1>
+      <p class="subtitle">Monitor revenue, commissions, and money available to withdraw.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else {
+    @if (earnings(); as vm) {
+      <section class="metric-grid">
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <span>Gross revenue</span>
+            <strong>{{ vm.grossRevenue | currency }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <span>Commission</span>
+            <strong>{{ vm.commissionAmount | currency }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <span>Net earnings</span>
+            <strong>{{ vm.netEarnings | currency }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="metric-card">
+          <mat-card-content>
+            <span>Available balance</span>
+            <strong>{{ vm.availableBalance | currency }}</strong>
+          </mat-card-content>
+        </mat-card>
+      </section>
+
+      <mat-card class="panel-card">
+        <mat-card-content>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Revenue trend</p>
+              <h2>Net sales over time</h2>
+            </div>
+          </div>
+          <app-chart-canvas [config]="lineChartConfig()" [height]="320" />
+        </mat-card-content>
+      </mat-card>
+
+      <section class="info-grid">
+        <mat-card class="panel-card">
+          <mat-card-content class="info-box">
+            <mat-icon>schedule</mat-icon>
+            <div>
+              <span>Pending payout</span>
+              <strong>{{ vm.pendingPayout | currency }}</strong>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="panel-card">
+          <mat-card-content class="info-box">
+            <mat-icon>payments</mat-icon>
+            <div>
+              <span>Already paid</span>
+              <strong>{{ vm.paidOut | currency }}</strong>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="panel-card">
+          <mat-card-content class="info-box">
+            <mat-icon>trending_up</mat-icon>
+            <div>
+              <span>Average order value</span>
+              <strong>{{ vm.averageOrderValue | currency }}</strong>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="panel-card">
+          <mat-card-content class="info-box">
+            <mat-icon>event</mat-icon>
+            <div>
+              <span>Range</span>
+              <strong>{{ vm.from | date: 'mediumDate' }} - {{ vm.to | date: 'mediumDate' }}</strong>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </section>
+    }
+  }
+</div>

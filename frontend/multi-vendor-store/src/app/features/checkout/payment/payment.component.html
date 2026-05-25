@@ -1,0 +1,60 @@
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <a mat-button routerLink="/cart"><mat-icon>arrow_back</mat-icon> Back</a>
+  <h1 class="text-2xl font-bold text-slate-900 mt-4 mb-2">Complete payment</h1>
+  <p class="text-slate-600 mb-6">
+    Total due: <strong class="text-brand-700">{{ grandTotal() | currency }}</strong>
+  </p>
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else if (config()) {
+    <mat-card class="!rounded-xl border border-slate-200 !p-6 space-y-6">
+      @if (config()!.useMockPayments) {
+        <div class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+          <strong>Demo mode:</strong> No live Stripe/PayPal keys configured. Use the button below to simulate a successful payment.
+        </div>
+        <button mat-flat-button color="primary" class="w-full !h-12" (click)="confirmMockPayment()" [disabled]="paying()">
+          @if (paying()) { Processing... } @else { Complete demo payment }
+        </button>
+      }
+
+      @if (paymentMethod() === 'PayPal') {
+        <section>
+          <h2 class="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <mat-icon>account_balance_wallet</mat-icon> PayPal
+          </h2>
+          <div id="paypal-button-container" #paypalMount></div>
+        </section>
+      }
+
+      @if (paymentMethod() !== 'PayPal') {
+        <section>
+          <h2 class="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <mat-icon>credit_card</mat-icon> Card (Stripe)
+          </h2>
+          <div #stripeMount class="min-h-[120px] mb-4"></div>
+
+          @if (!config()!.useMockPayments && config()!.stripePublishableKey) {
+            <button
+              mat-flat-button
+              color="primary"
+              class="w-full !h-12 mb-3"
+              (click)="confirmStripeElement()"
+              [disabled]="paying()"
+            >
+              Pay {{ grandTotal() | currency }}
+            </button>
+          }
+
+          <button mat-stroked-button class="w-full" (click)="payWithStripeCheckout()" [disabled]="paying()">
+            Or pay with Stripe Checkout (redirect)
+          </button>
+        </section>
+      }
+
+      <p class="text-xs text-slate-500 text-center">
+        Payments are processed securely. Card data never touches our servers.
+      </p>
+    </mat-card>
+  }
+</div>

@@ -1,0 +1,67 @@
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <h1 class="text-2xl font-bold text-slate-900 mb-2">Category management</h1>
+  <p class="text-slate-500 text-sm mb-6">Organize products with categories and subcategories</p>
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <mat-card class="!rounded-xl border border-slate-200">
+        <mat-card-content class="!p-6">
+          <h2 class="font-semibold mb-4">{{ editingId ? 'Edit category' : 'Add category' }}</h2>
+          <form [formGroup]="form" (ngSubmit)="save()" class="grid gap-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Name</mat-label>
+              <input matInput formControlName="name" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Parent category</mat-label>
+              <mat-select formControlName="parentCategoryId">
+                @for (p of parentOptions(); track p.id) {
+                  <mat-option [value]="p.id">{{ p.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Description</mat-label>
+              <textarea matInput rows="2" formControlName="description"></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Display order</mat-label>
+              <input matInput type="number" formControlName="displayOrder" />
+            </mat-form-field>
+            <mat-checkbox formControlName="isActive">Active</mat-checkbox>
+            <div class="flex gap-2">
+              <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Save</button>
+              @if (editingId) {
+                <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+              }
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="!rounded-xl border border-slate-200">
+        <mat-card-content class="!p-6">
+          <h2 class="font-semibold mb-4">Category tree</h2>
+          <ul class="space-y-2">
+            @for (item of renderTree(tree()); track item.node.id) {
+              <li class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0" [style.padding-left.px]="item.depth * 16">
+                <div>
+                  <span class="font-medium text-slate-800">{{ item.node.name }}</span>
+                  @if (!item.node.isActive) {
+                    <span class="text-xs text-slate-400 ml-2">(inactive)</span>
+                  }
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button mat-button (click)="startEdit(item.node)">Edit</button>
+                  <button mat-button color="warn" (click)="delete(item.node.id)">Delete</button>
+                </div>
+              </li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

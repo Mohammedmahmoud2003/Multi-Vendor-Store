@@ -1,0 +1,36 @@
+<mat-card class="h-full flex flex-col hover:shadow-lg transition-shadow overflow-hidden !rounded-xl border border-slate-200">
+  <a [routerLink]="['/products', product().id]" class="block h-48 bg-slate-100 overflow-hidden relative">
+    @if (imageUrl(); as src) {
+      <img [src]="src" [alt]="product().name" class="h-full w-full object-cover" />
+    } @else {
+      <div class="h-full flex items-center justify-center">
+        <mat-icon class="!text-5xl text-slate-300">image</mat-icon>
+      </div>
+    }
+    @if (product().isFeatured) {
+      <span class="absolute top-2 left-2 text-xs bg-brand-600 text-white px-2 py-0.5 rounded-full">Featured</span>
+    }
+    @if (product().stockQuantity === 0) {
+      <span class="absolute top-2 right-2 text-xs bg-red-600 text-white px-2 py-0.5 rounded-full">Out of stock</span>
+    }
+  </a>
+  <mat-card-content class="!p-4 flex-1 flex flex-col">
+    <p class="text-xs text-brand-600 font-medium">{{ product().vendorName }}</p>
+    <a [routerLink]="['/products', product().id]" class="font-semibold text-slate-800 line-clamp-2 hover:text-brand-600 mt-1">
+      {{ product().name }}
+    </a>
+    <div class="flex items-center gap-1 mt-2 text-amber-500 text-sm">
+      <mat-icon class="!text-base">star</mat-icon>
+      <span class="text-slate-700">{{ product().averageRating | number: '1.1-1' }}</span>
+      <span class="text-slate-400">({{ product().reviewCount }})</span>
+    </div>
+    <p class="text-lg font-bold text-brand-700 mt-2">{{ product().price | currency }}</p>
+    @if (product().compareAtPrice && product().compareAtPrice! > product().price) {
+      <p class="text-sm text-slate-400 line-through">{{ product().compareAtPrice | currency }}</p>
+    }
+    <p class="text-xs text-slate-500 mt-1">{{ product().categoryName }}</p>
+  </mat-card-content>
+  <mat-card-actions class="!px-4 !pb-4 mt-auto">
+    <a mat-flat-button color="primary" class="w-full" [routerLink]="['/products', product().id]">View details</a>
+  </mat-card-actions>
+</mat-card>

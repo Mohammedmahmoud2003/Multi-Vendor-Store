@@ -1,0 +1,145 @@
+@if (loading()) {
+  <app-loading-spinner />
+} @else {
+  <mat-card class="!rounded-xl !shadow-sm border border-slate-200">
+    <mat-card-content class="!p-6 md:!p-8">
+      <div class="flex flex-col sm:flex-row items-center gap-6 mb-8">
+        <div class="relative">
+          @if (avatarUrl) {
+            <img [src]="avatarUrl" alt="Profile" class="w-28 h-28 rounded-full object-cover border-4 border-brand-100" />
+          } @else {
+            <div class="w-28 h-28 rounded-full bg-brand-100 flex items-center justify-center text-brand-600">
+              <mat-icon class="!text-5xl">person</mat-icon>
+            </div>
+          }
+          @if (uploading()) {
+            <div class="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full">
+              <mat-spinner diameter="32" />
+            </div>
+          }
+        </div>
+        <div class="text-center sm:text-left">
+          <h2 class="text-xl font-semibold text-slate-900">{{ profile()?.firstName }} {{ profile()?.lastName }}</h2>
+          <p class="text-slate-500">{{ profile()?.email }}</p>
+          <label class="inline-block mt-3">
+            <input type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)" [disabled]="uploading()" />
+            <span mat-stroked-button class="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 text-sm font-medium">
+              <mat-icon class="!text-lg">photo_camera</mat-icon>
+              Upload photo
+            </span>
+          </label>
+          <p class="text-xs text-slate-400 mt-2">JPG, PNG, WEBP. Max 5 MB.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>First name</mat-label>
+          <input matInput formControlName="firstName" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Last name</mat-label>
+          <input matInput formControlName="lastName" />
+        </mat-form-field>
+        <div class="md:col-span-2">
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving() || form.invalid">
+            @if (saving()) {
+              <mat-spinner diameter="20" class="inline-block mr-2" />
+            }
+            Save changes
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-8 pt-6 border-t border-slate-200 max-w-2xl">
+        @if (vendorStatus()) {
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 md:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-semibold text-slate-900">Vendor status</h3>
+                <p class="text-sm text-slate-600">
+                  Store: {{ profile()?.sellerStoreName || 'Not set' }}
+                </p>
+              </div>
+              @if (isVendorApproved()) {
+                <span class="inline-flex w-fit px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                  Approved
+                </span>
+              } @else if (isVendorPending()) {
+                <span class="inline-flex w-fit px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800">
+                  Pending approval
+                </span>
+              } @else {
+                <span class="inline-flex w-fit px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                  Rejected
+                </span>
+              }
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-3">
+              @if (isVendorApproved() && isSeller()) {
+                <a mat-flat-button color="primary" routerLink="/vendor/dashboard">Open seller panel</a>
+              } @else if (isVendorApproved()) {
+                <p class="text-sm text-slate-600">
+                  Your request is approved. Sign out and sign back in to activate seller access.
+                </p>
+              }
+            </div>
+
+            @if (isVendorRejected()) {
+              <div class="mt-5 pt-5 border-t border-slate-200">
+                <p class="text-sm text-slate-600">
+                  Your vendor request was rejected. You can submit a new request with a different store name.
+                </p>
+                <form [formGroup]="vendorForm" (ngSubmit)="submitVendorRequest()" class="mt-4 flex flex-col sm:flex-row gap-3">
+                  <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>Store name</mat-label>
+                    <input matInput formControlName="storeName" placeholder="My Store" />
+                  </mat-form-field>
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="submit"
+                    class="sm:self-start sm:mt-1"
+                    [disabled]="vendorSubmitting() || vendorForm.invalid"
+                  >
+                    @if (vendorSubmitting()) {
+                      <mat-spinner diameter="20" class="inline-block mr-2" />
+                    }
+                    Submit request
+                  </button>
+                </form>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="rounded-xl border border-brand-200 bg-brand-50 p-4 md:p-5">
+            <h3 class="text-lg font-semibold text-slate-900">Become a vendor</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              Submit your store name and an admin will review your request before activating seller tools.
+            </p>
+
+            <form [formGroup]="vendorForm" (ngSubmit)="submitVendorRequest()" class="mt-4 flex flex-col sm:flex-row gap-3">
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Store name</mat-label>
+                <input matInput formControlName="storeName" placeholder="My Store" />
+              </mat-form-field>
+              <button
+                mat-flat-button
+                color="primary"
+                type="submit"
+                class="sm:self-start sm:mt-1"
+                [disabled]="vendorSubmitting() || vendorForm.invalid"
+              >
+                @if (vendorSubmitting()) {
+                  <mat-spinner diameter="20" class="inline-block mr-2" />
+                }
+                Submit request
+              </button>
+            </form>
+          </div>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

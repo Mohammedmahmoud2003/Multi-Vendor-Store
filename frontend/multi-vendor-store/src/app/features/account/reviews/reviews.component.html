@@ -1,0 +1,37 @@
+<h2 class="text-xl font-semibold text-slate-900 mb-6">My reviews</h2>
+
+@if (loading()) {
+  <app-loading-spinner />
+} @else if (reviews().length === 0) {
+  <app-empty-state
+    icon="rate_review"
+    title="No reviews yet"
+    message="Share your experience after purchasing a product."
+  />
+} @else {
+  <div class="flex flex-col gap-4">
+    @for (review of reviews(); track review.id) {
+      <mat-card class="!rounded-xl border border-slate-200">
+        <mat-card-content class="!p-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <a [routerLink]="['/products', review.productId]" class="font-semibold text-brand-700 hover:underline">
+                {{ review.productName }}
+              </a>
+              <p class="text-xs text-slate-500 mt-1">{{ review.createdAt | date: 'medium' }}</p>
+              <app-star-rating class="mt-2 block" [value]="review.rating" [readonly]="true" />
+              @if (review.title) {
+                <p class="font-medium text-slate-800 mt-2">{{ review.title }}</p>
+              }
+              <p class="text-slate-600 mt-1">{{ review.comment }}</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button mat-button (click)="edit(review)">Edit</button>
+              <button mat-button color="warn" (click)="delete(review.id)">Delete</button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+}

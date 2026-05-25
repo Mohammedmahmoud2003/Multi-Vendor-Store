@@ -1,0 +1,47 @@
+<mat-card class="!rounded-xl border border-slate-200 sticky top-4">
+  <mat-card-content class="!p-5">
+    <h3 class="text-lg font-semibold text-slate-900 mb-4">{{ title() }}</h3>
+
+    @if (showItems() && preview().items.length > 0) {
+      <ul class="divide-y divide-slate-100 mb-4 max-h-48 overflow-y-auto text-sm">
+        @for (item of preview().items; track item.productId) {
+          <li class="py-2 flex justify-between gap-2">
+            <span class="text-slate-700 truncate">{{ item.productName }} × {{ item.quantity }}</span>
+            <span class="font-medium shrink-0">{{ item.lineTotal | currency }}</span>
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between text-slate-600">
+        <span>Subtotal</span>
+        <span>{{ preview().subTotal | currency }}</span>
+      </div>
+      @if (preview().discountAmount > 0) {
+        <div class="flex justify-between text-green-700">
+          <span>Discount</span>
+          <span>-{{ preview().discountAmount | currency }}</span>
+        </div>
+      }
+      <div class="flex justify-between text-slate-600">
+        <span>Shipping</span>
+        <span>{{ preview().shippingAmount | currency }}</span>
+      </div>
+      <div class="flex justify-between text-slate-600">
+        <span>Tax</span>
+        <span>{{ preview().taxAmount | currency }}</span>
+      </div>
+      <div class="flex justify-between font-semibold text-slate-900 text-base pt-2 border-t border-slate-200">
+        <span>Total</span>
+        <span>{{ preview().totalAmount | currency }}</span>
+      </div>
+    </div>
+
+    @if (preview().appliedCouponCode) {
+      <p class="mt-3 text-xs text-green-700 bg-green-50 rounded-lg px-3 py-2">
+        {{ preview().couponMessage || preview().appliedCouponCode }}
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

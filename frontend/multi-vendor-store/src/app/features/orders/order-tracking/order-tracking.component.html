@@ -1,0 +1,64 @@
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <a routerLink="/account/orders" class="inline-flex items-center gap-1 text-sm text-brand-600 mb-4">
+    <mat-icon class="!text-lg">arrow_back</mat-icon> Back to orders
+  </a>
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else if (tracking()) {
+    @let t = tracking()!;
+    <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Track order</h1>
+        <p class="text-slate-600 mt-1">{{ t.orderNumber }} · {{ t.sellerName }}</p>
+      </div>
+      <span class="text-xs px-3 py-1.5 rounded-full font-medium" [class]="statusClass(t.status)">
+        {{ t.status }}
+      </span>
+    </div>
+
+    <mat-card class="!rounded-xl border border-slate-200 mb-6">
+      <mat-card-content class="!p-6">
+        <h2 class="font-semibold text-slate-900 mb-4">Delivery progress</h2>
+        <app-order-status-stepper [steps]="t.steps" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="!rounded-xl border border-slate-200 mb-6">
+      <mat-card-content class="!p-6">
+        <h2 class="font-semibold text-slate-900 mb-3">Order summary</h2>
+        <dl class="grid grid-cols-2 gap-3 text-sm">
+          <div><dt class="text-slate-500">Placed</dt><dd class="font-medium">{{ t.createdAt | date: 'medium' }}</dd></div>
+          <div><dt class="text-slate-500">Total</dt><dd class="font-medium text-brand-700">{{ t.totalAmount | currency }}</dd></div>
+          <div><dt class="text-slate-500">Payment</dt><dd class="font-medium">{{ t.paymentStatus }}</dd></div>
+          @if (t.shippedAt) {
+            <div><dt class="text-slate-500">Shipped</dt><dd class="font-medium">{{ t.shippedAt | date: 'medium' }}</dd></div>
+          }
+          @if (t.deliveredAt) {
+            <div><dt class="text-slate-500">Delivered</dt><dd class="font-medium">{{ t.deliveredAt | date: 'medium' }}</dd></div>
+          }
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    @if (t.statusHistory.length > 0) {
+      <mat-card class="!rounded-xl border border-slate-200 mb-6">
+        <mat-card-content class="!p-6">
+          <h2 class="font-semibold text-slate-900 mb-3">Status history</h2>
+          <ul class="space-y-2 text-sm">
+            @for (h of t.statusHistory; track h.id) {
+              <li class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+                <span>{{ h.fromStatus }} → <strong>{{ h.toStatus }}</strong></span>
+                <span class="text-slate-500 shrink-0">{{ h.changedAt | date: 'short' }}</span>
+              </li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (canCancel()) {
+      <button mat-stroked-button color="warn" (click)="cancelOrder()">Cancel order</button>
+    }
+  }
+</div>

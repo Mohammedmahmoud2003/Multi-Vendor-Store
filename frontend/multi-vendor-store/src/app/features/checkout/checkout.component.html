@@ -1,0 +1,132 @@
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="flex items-center gap-2 mb-6">
+    <a mat-button routerLink="/cart"><mat-icon>arrow_back</mat-icon> Back to cart</a>
+    <h1 class="text-2xl font-bold text-slate-900">Checkout</h1>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else if (preview()) {
+    <div class="grid lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 space-y-6">
+        @if (isGuest()) {
+          <mat-card class="!rounded-xl border border-slate-200 !p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Guest checkout</h2>
+            <p class="text-sm text-slate-500 mb-4">No account required. We'll email your order confirmation.</p>
+            <form [formGroup]="guestForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <mat-form-field appearance="outline" class="sm:col-span-2">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" type="email" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>First name</mat-label>
+                <input matInput formControlName="firstName" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Last name</mat-label>
+                <input matInput formControlName="lastName" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="sm:col-span-2">
+                <mat-label>Street address</mat-label>
+                <input matInput formControlName="street" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="sm:col-span-2">
+                <mat-label>Apt / suite (optional)</mat-label>
+                <input matInput formControlName="street2" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="city" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>State</mat-label>
+                <input matInput formControlName="state" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Postal code</mat-label>
+                <input matInput formControlName="postalCode" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Country</mat-label>
+                <input matInput formControlName="country" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="sm:col-span-2">
+                <mat-label>Phone (optional)</mat-label>
+                <input matInput formControlName="phoneNumber" />
+              </mat-form-field>
+              <div class="sm:col-span-2">
+                <p class="text-sm font-medium text-slate-700 mb-2">Payment method</p>
+                <mat-radio-group formControlName="paymentMethod" class="flex flex-col gap-2">
+                  <mat-radio-button value="Stripe">Credit / Debit card (Stripe)</mat-radio-button>
+                  <mat-radio-button value="PayPal">PayPal</mat-radio-button>
+                </mat-radio-group>
+              </div>
+            </form>
+          </mat-card>
+        } @else {
+          <mat-card class="!rounded-xl border border-slate-200 !p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Shipping address</h2>
+            @if (addresses().length === 0) {
+              <p class="text-slate-500 text-sm mb-4">Add a shipping address in your account first.</p>
+              <a mat-stroked-button routerLink="/account/addresses">Manage addresses</a>
+            } @else {
+              <form [formGroup]="authForm">
+                <mat-form-field appearance="outline" class="w-full">
+                  <mat-label>Select address</mat-label>
+                  <mat-select formControlName="shippingAddressId" (selectionChange)="onAddressChange()">
+                    @for (addr of addresses(); track addr.id) {
+                      <mat-option [value]="addr.id">
+                        {{ addr.label }} — {{ addr.street }}, {{ addr.city }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="w-full mt-2">
+                  <mat-label>Order notes (optional)</mat-label>
+                  <textarea matInput formControlName="notes" rows="2"></textarea>
+                </mat-form-field>
+              </form>
+            }
+          </mat-card>
+        }
+
+        <mat-card class="!rounded-xl border border-slate-200 !p-6">
+          <h2 class="text-lg font-semibold text-slate-900 mb-4">Payment</h2>
+          @if (!isGuest()) {
+            <form [formGroup]="authForm">
+              <mat-radio-group formControlName="paymentMethod" class="flex flex-col gap-2">
+                <mat-radio-button value="Stripe">Credit / Debit card (Stripe)</mat-radio-button>
+                <mat-radio-button value="PayPal">PayPal</mat-radio-button>
+                <mat-radio-button value="CashOnDelivery">Cash on delivery</mat-radio-button>
+              </mat-radio-group>
+            </form>
+          } @else {
+            <p class="text-sm text-slate-600">Pay securely at delivery or via card (simulated for demo).</p>
+          }
+        </mat-card>
+      </div>
+
+      <div>
+        <app-order-summary [preview]="preview()!" />
+        <button
+          mat-flat-button
+          color="primary"
+          class="w-full !mt-4 !h-12"
+          (click)="placeOrder()"
+          [disabled]="placing() || (!isGuest() && addresses().length === 0)"
+        >
+          @if (placing()) {
+            Placing order...
+          } @else {
+            Place order — {{ preview()!.totalAmount | currency }}
+          }
+        </button>
+        @if (!auth.isAuthenticated()) {
+          <p class="text-center text-sm text-slate-500 mt-3">
+            Have an account? <a routerLink="/auth/login" class="text-brand-600 font-medium">Sign in</a>
+          </p>
+        }
+      </div>
+    </div>
+  }
+</div>

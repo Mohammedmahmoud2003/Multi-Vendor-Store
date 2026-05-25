@@ -1,0 +1,179 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <a mat-button [routerLink]="manageBasePath()" class="mb-4">
+    <mat-icon>arrow_back</mat-icon>
+    Back to products
+  </a>
+
+  <h1 class="text-2xl font-bold text-slate-900 mb-6">{{ isEdit ? 'Edit product' : 'New product' }}</h1>
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="space-y-6">
+      <mat-card class="!rounded-xl border border-slate-200">
+        <mat-card-content class="!p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <mat-form-field appearance="outline" class="md:col-span-2">
+            <mat-label>Category</mat-label>
+            <mat-select formControlName="categoryId">
+              @for (cat of flatCategories(); track cat.id) {
+                <mat-option [value]="cat.id">{{ cat.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="md:col-span-2">
+            <mat-label>Product name</mat-label>
+            <input matInput formControlName="name" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="md:col-span-2">
+            <mat-label>Short description</mat-label>
+            <input matInput formControlName="shortDescription" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>SKU</mat-label>
+            <input matInput formControlName="sku" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Price</mat-label>
+            <input matInput type="number" step="0.01" formControlName="price" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Compare at price</mat-label>
+            <input matInput type="number" step="0.01" formControlName="compareAtPrice" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Stock quantity</mat-label>
+            <input matInput type="number" formControlName="stockQuantity" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Low stock threshold</mat-label>
+            <input matInput type="number" formControlName="lowStockThreshold" />
+          </mat-form-field>
+          @if (isEdit) {
+            <mat-checkbox formControlName="isActive" class="md:col-span-2">Active (visible in store)</mat-checkbox>
+          }
+          <mat-checkbox formControlName="isFeatured" class="md:col-span-2">Featured product</mat-checkbox>
+          <mat-form-field appearance="outline" class="md:col-span-2">
+            <mat-label>Full description</mat-label>
+            <textarea matInput rows="4" formControlName="description"></textarea>
+          </mat-form-field>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="!rounded-xl border border-slate-200">
+        <mat-card-content class="!p-6">
+          <div class="flex items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 class="font-semibold text-slate-800">Product image</h2>
+              <p class="text-sm text-slate-500">
+                @if (isEdit) {
+                  Upload a new image or replace the current one.
+                } @else {
+                  Pick an image now and it will upload automatically after the product is created.
+                }
+              </p>
+            </div>
+            @if (uploading()) {
+              <span class="text-sm text-brand-700 font-medium">Uploading...</span>
+            }
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-4 items-start">
+            <div class="w-32 h-32 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0">
+              @if (selectedImagePreviewUrl(); as previewUrl) {
+                <img [src]="previewUrl" alt="Selected product image preview" class="w-full h-full object-cover" />
+              } @else {
+                @if (isEdit && product() && product()!.images.length > 0 && imageUrl(product()!.images[0].imageUrl); as src) {
+                  <img [src]="src" alt="Current product image" class="w-full h-full object-cover" />
+                } @else {
+                  <mat-icon class="!text-4xl !text-slate-300">image</mat-icon>
+                }
+              }
+            </div>
+
+            <div class="flex-1 space-y-3">
+              <label class="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                <input
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  (change)="onImageSelected($event)"
+                  [disabled]="uploading()"
+                />
+                <mat-icon>upload</mat-icon>
+                <span class="text-sm font-medium">
+                  {{ hasSelectedImage() ? 'Change image' : 'Choose image' }}
+                </span>
+              </label>
+
+              @if (selectedImageName()) {
+                <p class="text-sm text-slate-600">{{ selectedImageName() }}</p>
+              }
+              @if (hasSelectedImage()) {
+                <button type="button" mat-button class="!px-0" (click)="removeSelectedImage()">Remove selected image</button>
+              }
+            </div>
+          </div>
+
+          @if (isEdit && product()) {
+            <div class="mt-6">
+              <h3 class="text-sm font-semibold text-slate-700 mb-3">Saved images</h3>
+              <div class="flex flex-wrap gap-3">
+                @for (img of product()!.images; track img.id) {
+                  <div class="relative w-24 h-24 rounded-lg overflow-hidden border border-slate-200">
+                    @if (imageUrl(img.imageUrl); as src) {
+                      <img [src]="src" class="w-full h-full object-cover" [alt]="img.altText ?? ''" />
+                    }
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="!absolute top-0 right-0 !bg-white/90"
+                      (click)="deleteImage(img.id)"
+                    >
+                      <mat-icon class="!text-sm">close</mat-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="!rounded-xl border border-slate-200">
+        <mat-card-content class="!p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-semibold text-slate-800">Specifications</h2>
+            <button type="button" mat-stroked-button (click)="addSpec()">
+              <mat-icon>add</mat-icon>
+              Add spec
+            </button>
+          </div>
+          <div class="space-y-3" formArrayName="specifications">
+            @for (spec of specifications.controls; track $index; let i = $index) {
+              <div [formGroupName]="i" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-start">
+                <mat-form-field appearance="outline">
+                  <mat-label>Name</mat-label>
+                  <input matInput formControlName="name" />
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Value</mat-label>
+                  <input matInput formControlName="value" />
+                </mat-form-field>
+                <button type="button" mat-icon-button color="warn" (click)="removeSpec(i)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <div class="flex gap-3">
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving() || form.invalid">
+          {{ saving() ? 'Saving...' : (isEdit ? 'Save changes' : 'Create product') }}
+        </button>
+        <a mat-stroked-button [routerLink]="manageBasePath()">Cancel</a>
+      </div>
+    </form>
+  }
+</div>

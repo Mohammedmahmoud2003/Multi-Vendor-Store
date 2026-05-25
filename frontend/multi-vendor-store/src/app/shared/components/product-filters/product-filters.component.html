@@ -1,0 +1,68 @@
+<aside class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+  <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+    <mat-icon class="!text-lg">tune</mat-icon>
+    Filters
+  </h3>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Search</mat-label>
+    <input matInput [ngModel]="filter().searchTerm ?? ''" (ngModelChange)="patch({ searchTerm: $event })" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Category</mat-label>
+    <mat-select [ngModel]="filter().categoryId ?? ''" (ngModelChange)="patch({ categoryId: $event || undefined })">
+      @for (cat of flatCategories(); track cat.id) {
+        <mat-option [value]="cat.id">{{ cat.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <div class="grid grid-cols-2 gap-2">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Min price</mat-label>
+      <input matInput type="number" min="0" [ngModel]="filter().minPrice ?? ''" (ngModelChange)="patch({ minPrice: $event === '' ? undefined : +$event })" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Max price</mat-label>
+      <input matInput type="number" min="0" [ngModel]="filter().maxPrice ?? ''" (ngModelChange)="patch({ maxPrice: $event === '' ? undefined : +$event })" />
+    </mat-form-field>
+  </div>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Min rating</mat-label>
+    <mat-select [ngModel]="filter().minRating ?? 0" (ngModelChange)="patch({ minRating: $event || undefined })">
+      @for (opt of ratingOptions; track opt.value) {
+        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Sort by</mat-label>
+    <mat-select [ngModel]="filter().sortBy ?? 'createdAt'" (ngModelChange)="patch({ sortBy: $event })">
+      @for (opt of sortOptions; track opt.value) {
+        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Order</mat-label>
+    <mat-select [ngModel]="filter().sortDescending ?? true" (ngModelChange)="patch({ sortDescending: $event })">
+      <mat-option [value]="true">Descending</mat-option>
+      <mat-option [value]="false">Ascending</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-checkbox [ngModel]="filter().inStockOnly ?? false" (ngModelChange)="patch({ inStockOnly: $event })">
+    In stock only
+  </mat-checkbox>
+  <mat-checkbox [ngModel]="filter().isFeatured ?? false" (ngModelChange)="patch({ isFeatured: $event || undefined })">
+    Featured only
+  </mat-checkbox>
+
+  <div class="flex flex-col gap-2 pt-2">
+    <button mat-stroked-button class="w-full" (click)="reset.emit()">Reset</button>
+  </div>
+</aside>

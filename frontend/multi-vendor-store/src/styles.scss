@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  @apply bg-slate-50 text-slate-900;
+}
+
+/* Shared Angular Material form styling */
+.mat-mdc-form-field {
+  width: 100%;
+  --mdc-outlined-text-field-container-shape: 14px;
+  --mdc-outlined-text-field-outline-color: #cbd5e1;
+  --mdc-outlined-text-field-focus-outline-color: #4f46e5;
+  --mdc-outlined-text-field-hover-outline-color: #94a3b8;
+  --mdc-filled-text-field-container-color: #ffffff;
+  --mdc-filled-text-field-active-indicator-color: #4f46e5;
+  --mdc-filled-text-field-focus-active-indicator-color: #4f46e5;
+  --mat-form-field-subscript-text-size: 0.75rem;
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background-color: #ffffff;
+  border-radius: 14px;
+  transition:
+    box-shadow 140ms ease,
+    transform 140ms ease,
+    background-color 140ms ease;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__leading,
+.mat-mdc-form-field .mdc-notched-outline__notch,
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-width: 0 !important;
+}
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background-color: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+}
+
+.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.08);
+}
+
+.mat-mdc-form-field input.mat-mdc-input-element,
+.mat-mdc-form-field textarea.mat-mdc-input-element {
+  caret-color: transparent !important;
+}
+
+.mat-mdc-form-field input.mat-mdc-input-element:focus,
+.mat-mdc-form-field textarea.mat-mdc-input-element:focus {
+  caret-color: transparent !important;
+}
+
+.mat-mdc-form-field .mat-mdc-floating-label,
+.mat-mdc-form-field .mat-mdc-form-field-required-marker {
+  color: #64748b;
+}
+
+.mat-mdc-form-field.mat-focused .mat-mdc-floating-label {
+  color: #4338ca;
+}
+
+.mat-mdc-form-field .mat-mdc-input-element,
+.mat-mdc-form-field textarea.mat-mdc-input-element,
+.mat-mdc-form-field .mat-mdc-select-value {
+  color: #0f172a;
+}
+
+.mat-mdc-form-field .mat-mdc-input-element::placeholder,
+.mat-mdc-form-field textarea.mat-mdc-input-element::placeholder {
+  color: #94a3b8;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
+.mat-mdc-form-field .mat-mdc-form-field-icon-prefix,
+.mat-mdc-form-field .mat-mdc-select-arrow {
+  color: #64748b;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-hint,
+.mat-mdc-form-field .mat-mdc-form-field-error {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.mat-mdc-form-field.mat-form-field-invalid .mat-mdc-text-field-wrapper {
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.06);
+}
+
+.mat-mdc-form-field.mat-form-field-invalid .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-form-field-invalid .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-form-field-invalid .mdc-notched-outline__trailing {
+  border-color: #ef4444;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper {
+  margin-top: 0.25rem;
+}
